@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Business details live in details.js. Edit them there, not here. -->
+<script src="details.js"></script>
+<script>
+  document.documentElement.classList.add('js');
+  if (!window.HEALO) {
+    window.HEALO = {};
+    console.error('Healow: details.js is missing or has a typo, so no details are shown. Check for a missing quote or comma.');
+  }
+  window.HEALO_CONFIG = {
+    formEndpoint: window.HEALO.formEndpoint || '',
+    googleTagId: window.HEALO.googleTagId || '',
+    consentTextVersion: '2026-12'
+  };
+
+  // Google Consent Mode v2. Defaults are set before any Google tag can load.
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    functionality_storage: 'granted',
+    security_storage: 'granted',
+    wait_for_update: 500
+  });
+  gtag('set', 'ads_data_redaction', true);
+
+  window.healoConsent = (function () {
+    var KEY = 'healo_consent_v1';
+    function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+    function apply(choice) {
+      var v = choice === 'accepted' ? 'granted' : 'denied';
+      gtag('consent', 'update', {
+        ad_storage: v,
+        ad_user_data: v,
+        analytics_storage: v,
+        // Stays denied even on Accept: Google treats surgical procedures as a sensitive
+        // health category that cannot be used for personalized advertising.
+        ad_personalization: 'denied'
+      });
+      document.documentElement.dataset.consent = choice;
+    }
+    var saved = read();
+    // Global Privacy Control counts as Decline unless the visitor has chosen otherwise here.
+    if (!saved && navigator.globalPrivacyControl) saved = 'declined';
+    if (saved === 'accepted' || saved === 'declined') apply(saved);
+    return {
+      current: function () { return saved; },
+      set: function (choice) {
+        saved = choice;
+        try { localStorage.setItem(KEY, choice); } catch (e) { /* the choice lasts for this visit */ }
+        apply(choice);
+      }
+    };
+  })();
+
+  if (window.HEALO_CONFIG.googleTagId) {
+    var tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(window.HEALO_CONFIG.googleTagId);
+    document.head.appendChild(tag);
+    gtag('js', new Date());
+    gtag('config', window.HEALO_CONFIG.googleTagId, { allow_google_signals: false, allow_ad_personalization_signals: false });
+  }
+</script>
+
+<title>Healow | Non-Clinical Surgical Coordination in India for US Patients</title>
+<meta name="description" content="Healow is a non-clinical consultancy that connects US patients with JCI- and NABH-accredited hospitals in India, coordinates itemized estimates, and assists with e-Medical Visa invitation letters.">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Healow">
+<meta property="og:title" content="Healow: surgical coordination in India for US patients">
+<meta property="og:description" content="Hospital matching, itemized estimates and e-Medical Visa letter coordination. Non-clinical. You pay the hospital directly.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Cpath d='M10 8v16M22 8v16M10 19c2-5 10-5 12 0' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+    --color-paper: #FFFFFF;
+    --color-mist: #F8FAFC;
+    --color-accent: #0F766E;
+    --color-mint: #CCFBF1;
+    --color-ink: #0F172A;
+    --color-body: #475569;
+    --color-line: #E2E8F0;
+  }
+</style>
+
+<link rel="stylesheet" href="site.css">
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- NAVBAR -->
+<header class="sticky top-0 z-40 bg-paper border-b border-line">
+  <nav class="mx-auto max-w-[1200px] px-5 md:px-8 h-[72px] flex items-center justify-between gap-6" aria-label="Main">
+    <a href="#top" class="flex items-center gap-2.5 text-ink no-underline" aria-label="Healow, back to top">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M10 8v16M22 8v16M10 19c2-5 10-5 12 0" fill="none" stroke="var(--paper)" stroke-width="3" stroke-linecap="round"/></svg>
+      <span class="text-xl font-semibold tracking-tight">Healow</span>
+    </a>
+    <div class="hidden lg:flex items-center gap-8">
+      <a class="navlink" href="#how-it-works">How It Works</a>
+      <a class="navlink" href="#specialties">Specialties</a>
+      <a class="navlink" href="prices.html">Prices</a>
+      <a class="navlink" href="faq.html">FAQ</a>
+      <a class="navlink" href="guides.html">Guides</a>
+    </div>
+    <div class="flex items-center gap-2">
+      <a class="btn btn-primary btn-small" href="#consultation">Free Case Review</a>
+      <div class="lg:hidden">
+        <button type="button" class="iconbtn" id="menu-button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path id="menu-lines" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <span class="readbar" aria-hidden="true"></span>
+  <div id="mobile-menu" hidden>
+    <div class="lg:hidden border-t border-line bg-paper px-5 md:px-8 py-3 flex flex-col">
+      <a class="navlink" href="#how-it-works">How It Works</a>
+      <a class="navlink" href="#specialties">Specialties</a>
+      <a class="navlink" href="prices.html">Prices</a>
+      <a class="navlink" href="faq.html">FAQ</a>
+      <a class="navlink" href="guides.html">Guides</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<section id="top" class="hero border-b border-line">
+  <div class="hero-copy mx-auto max-w-[1200px] px-5 md:px-8">
+    <p class="text-sm font-medium text-accent">Non-Clinical Coordination for US Patients &bull; JCI &amp; NABH Partner Network</p>
+    <h1 class="mt-4">Transparent Surgical Coordination in India, Without the Guesswork.</h1>
+    <p class="mt-5 text-lg max-w-[46ch]">We match you with accredited hospitals, gather their itemized estimates, and coordinate the hospital letter you need for an <span class="whitespace-nowrap">e-Medical</span> Visa.</p>
+    <div class="mt-8 flex flex-col sm:flex-row gap-3">
+      <a class="btn btn-primary" href="#consultation">Request a Consultation</a>
+      <a class="btn btn-quiet" href="#how-it-works">See How It Works</a>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 1440 600" aria-hidden="true">
+    <g data-depth="-.10"><circle class="sun" cx="1080" cy="190" r="74"/></g>
+    <g data-depth="-.16"><path class="cw" transform="translate(820 120) scale(0.9)" d="M18 40a18 18 0 0 1 2-36 28 28 0 0 1 52-4 22 22 0 0 1 38 14 14 14 0 0 1-2 26Z"/><path class="cw" transform="translate(1250 70) scale(1.1)" d="M18 40a18 18 0 0 1 2-36 28 28 0 0 1 52-4 22 22 0 0 1 38 14 14 14 0 0 1-2 26Z"/></g>
+    <g data-depth="-.22"><path class="cw" transform="translate(980 300) scale(0.7)" d="M18 40a18 18 0 0 1 2-36 28 28 0 0 1 52-4 22 22 0 0 1 38 14 14 14 0 0 1-2 26Z"/></g>
+    <g data-depth="-.06"><path class="c1" d="M-900 480C-600 420 -300 500 -60 470C120 400 240 420 380 452S700 400 860 440s300-70 640-30 500 20 900 10V700H-900Z"/></g>
+    <g data-depth="-.03"><path class="c2" d="M-900 500C-600 530 -300 540 -60 520C80 470 260 480 420 510S760 470 940 500s260-60 560-40 500 40 900 20V700H-900Z"/></g>
+    <!-- US side -->
+    <rect class="c5" x="60" y="430" width="54" height="120" rx="4"/><rect class="c2" x="70" y="444" width="10" height="12" rx="2"/><rect class="c2" x="70" y="468" width="10" height="12" rx="2"/><rect class="c2" x="70" y="492" width="10" height="12" rx="2"/><rect class="c2" x="92" y="444" width="10" height="12" rx="2"/><rect class="c2" x="92" y="468" width="10" height="12" rx="2"/><rect class="c2" x="92" y="492" width="10" height="12" rx="2"/>
+    <rect class="c7" x="120" y="392" width="62" height="158" rx="4"/><rect class="c1" x="132" y="406" width="10" height="12" rx="2"/><rect class="c1" x="132" y="430" width="10" height="12" rx="2"/><rect class="c1" x="132" y="454" width="10" height="12" rx="2"/><rect class="c1" x="132" y="478" width="10" height="12" rx="2"/><rect class="c1" x="132" y="502" width="10" height="12" rx="2"/><rect class="c1" x="154" y="406" width="10" height="12" rx="2"/><rect class="c1" x="154" y="430" width="10" height="12" rx="2"/><rect class="c1" x="154" y="454" width="10" height="12" rx="2"/><rect class="c1" x="154" y="478" width="10" height="12" rx="2"/><rect class="c1" x="154" y="502" width="10" height="12" rx="2"/><path class="ln7" d="M151 392v-22"/>
+    <rect class="c3" x="188" y="430" width="70" height="120" rx="4"/><rect class="cw" x="200" y="446" width="10" height="12" rx="2"/><rect class="cw" x="200" y="470" width="10" height="12" rx="2"/><rect class="cw" x="200" y="494" width="10" height="12" rx="2"/><rect class="cw" x="226" y="446" width="10" height="12" rx="2"/><rect class="cw" x="226" y="470" width="10" height="12" rx="2"/><rect class="cw" x="226" y="494" width="10" height="12" rx="2"/>
+    <rect class="c5" x="264" y="466" width="50" height="84" rx="4"/><rect class="c2" x="274" y="480" width="10" height="12" rx="2"/><rect class="c2" x="274" y="504" width="10" height="12" rx="2"/><rect class="c2" x="296" y="480" width="10" height="12" rx="2"/><rect class="c2" x="296" y="504" width="10" height="12" rx="2"/>
+    <!-- India side -->
+    <g transform="translate(1090 548) scale(0.95)"><path class="ln2" d="M0 0C4-30 2-52 8-78"/><path class="c5" d="M8-78C-8-98-28-94-38-80-22-84-8-82 8-78ZM8-78C24-100 44-94 52-78 38-84 22-82 8-78ZM8-78C0-104 12-116 28-118 18-106 14-94 8-78ZM8-78C-14-76-26-64-28-48-18-62-6-72 8-78ZM8-78C30-76 40-62 40-46 32-60 22-72 8-78Z"/></g>
+    <rect class="cw" x="1120" y="396" width="196" height="154" rx="6"/><rect class="c7" x="1120" y="384" width="196" height="16" rx="6"/>
+    <rect class="cw" x="1180" y="322" width="76" height="70" rx="6"/><path class="c7" d="M1212 338h12v14h14v12h-14v14h-12v-14h-14v-12h14Z"/>
+    <rect class="c3" x="1138" y="416" width="14" height="16" rx="2"/><rect class="c3" x="1138" y="446" width="14" height="16" rx="2"/><rect class="c3" x="1138" y="476" width="14" height="16" rx="2"/><rect class="c3" x="1162" y="416" width="14" height="16" rx="2"/><rect class="c3" x="1162" y="446" width="14" height="16" rx="2"/><rect class="c3" x="1162" y="476" width="14" height="16" rx="2"/><rect class="c3" x="1262" y="416" width="14" height="16" rx="2"/><rect class="c3" x="1262" y="446" width="14" height="16" rx="2"/><rect class="c3" x="1262" y="476" width="14" height="16" rx="2"/><rect class="c3" x="1286" y="416" width="14" height="16" rx="2"/><rect class="c3" x="1286" y="446" width="14" height="16" rx="2"/><rect class="c3" x="1286" y="476" width="14" height="16" rx="2"/>
+    <path class="c5" d="M1192 550v-62a26 26 0 0 1 52 0v62Z"/><path class="ln1" d="M1218 470v80"/>
+    <rect class="c5" x="1322" y="440" width="70" height="110" rx="4"/><path class="c7" d="M1326 440c0-30 14-42 31-54 17 12 31 24 31 54Z"/><path class="ln7" d="M1357 386v-16"/><rect class="c2" x="1336" y="458" width="10" height="12" rx="2"/><rect class="c2" x="1336" y="482" width="10" height="12" rx="2"/><rect class="c2" x="1336" y="506" width="10" height="12" rx="2"/><rect class="c2" x="1362" y="458" width="10" height="12" rx="2"/><rect class="c2" x="1362" y="482" width="10" height="12" rx="2"/><rect class="c2" x="1362" y="506" width="10" height="12" rx="2"/>
+    <g transform="translate(1420 552) scale(1.05)"><path class="ln2" d="M0 0C4-30 2-52 8-78"/><path class="c5" d="M8-78C-8-98-28-94-38-80-22-84-8-82 8-78ZM8-78C24-100 44-94 52-78 38-84 22-82 8-78ZM8-78C0-104 12-116 28-118 18-106 14-94 8-78ZM8-78C-14-76-26-64-28-48-18-62-6-72 8-78ZM8-78C30-76 40-62 40-46 32-60 22-72 8-78Z"/></g>
+    <path class="c7" d="M-900 548H-60C260 536 420 556 720 548s480-6 780 0H2400V700H-900Z"/>
+    <!-- route -->
+    <path class="route-base" d="M151 364C420 440 720 420 870 260 970 160 1130 130 1218 316"/>
+    <path class="route-done" id="route" d="M151 364C420 440 720 420 870 260 970 160 1130 130 1218 316"/>
+    <circle class="sun" cx="151" cy="364" r="8"/><circle class="sun" cx="1218" cy="316" r="8"/>
+    <g id="plane"><circle class="halo" r="30"/><path class="c7" d="M24 0C24-4 18-5 12-5H4L-8-20h-7l6 15h-9l-6-7h-5l3 12-3 12h5l6-7h9l-6 15h7L4 5h8c6 0 12-1 12-5Z"/></g>
+  </svg>
+</section>
+
+<section aria-label="What Healow coordinates" class="border-b border-line">
+  <ul class="list-none m-0 mx-auto max-w-[1200px] px-5 md:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4 text-[15px] font-medium text-ink">
+    <li class="flex items-center gap-2.5"><i data-lucide="building-2" class="text-accent"></i>JCI &amp; NABH Partners</li>
+    <li class="flex items-center gap-2.5"><i data-lucide="lock" class="text-accent"></i>Encrypted Intake</li>
+    <li class="flex items-center gap-2.5"><i data-lucide="file-text" class="text-accent"></i>e-Medical Visa Letter Support</li>
+    <li class="flex items-center gap-2.5"><i data-lucide="receipt" class="text-accent"></i>Direct Hospital Billing</li>
+  </ul>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="bg-mist border-y border-line" aria-labelledby="how-title">
+  <div class="mx-auto max-w-[1200px] px-5 md:px-8 pt-16 lg:pt-20 pb-10 lg:pb-12">
+    <h2 id="how-title" class="max-w-[18ch]">Follow your file, from first report to front desk</h2>
+    <p class="mt-4 max-w-[60ch]">Healow&rsquo;s part stays administrative from start to finish. The hospital handles everything clinical.</p>
+    <div class="journey mt-8">
+      <div class="stage">
+        <div class="stage-in">
+        <svg viewBox="0 0 560 400" class="stage-art" aria-hidden="true">
+          <circle class="c1 blob" cx="280" cy="220" r="176"/>
+          <g class="scene is-on" data-scene="0">
+  <g class="pop" style="--i:0"><g transform="rotate(-9 190 190)"><rect class="cw st" x="110" y="80" width="160" height="210" rx="10"/><path class="ln3" d="M134 116h70M134 142h112M134 168h112M134 194h84"/></g></g>
+  <g class="pop" style="--i:1"><g transform="rotate(7 380 190)"><rect class="c9" x="296" y="70" width="170" height="216" rx="10"/><path class="xr" d="M368 92v36c0 11-17 13-17 30 0 15 19 17 30 7 11 10 30 8 30-7 0-17-17-19-17-30V92M349 190h64c2 15-15 17-17 31v40M349 190c-2 15 15 17 17 31v40"/></g></g>
+  <g class="pop" style="--i:2"><path class="c5" d="M140 238h100l22 26h178a12 12 0 0 1 12 12v60a12 12 0 0 1-12 12H140a12 12 0 0 1-12-12V250a12 12 0 0 1 12-12Z"/><path class="c7" d="M116 292h348l-18 82a14 14 0 0 1-14 10H148a14 14 0 0 1-14-10Z"/><rect class="c1" x="246" y="322" width="88" height="24" rx="6"/><path class="ln7" d="M262 334h56"/></g>
+</g><g class="scene" data-scene="1">
+  <g class="pop" style="--i:0"><g transform="translate(110 210) scale(1)"><rect class="cw st" x="-58" y="-96" width="116" height="96" rx="6"/><rect class="c5" x="-58" y="-108" width="116" height="16" rx="6"/><path class="c5" d="M-6-88h12v10H16v12H6v10H-6v-10h-10v-12h10Z"/><rect class="c1" x="-46" y="-46" width="16" height="12" rx="2"/><rect class="c1" x="-46" y="-24" width="16" height="12" rx="2"/><rect class="c1" x="30" y="-46" width="16" height="12" rx="2"/><rect class="c1" x="30" y="-24" width="16" height="12" rx="2"/><path class="c3" d="M-14 0v-26a14 14 0 0 1 28 0V0Z"/></g></g><g class="pop" style="--i:1"><g transform="translate(280 180) scale(1.15)"><rect class="cw st" x="-58" y="-96" width="116" height="96" rx="6"/><rect class="c7" x="-58" y="-108" width="116" height="16" rx="6"/><path class="c7" d="M-6-88h12v10H16v12H6v10H-6v-10h-10v-12h10Z"/><rect class="c1" x="-46" y="-46" width="16" height="12" rx="2"/><rect class="c1" x="-46" y="-24" width="16" height="12" rx="2"/><rect class="c1" x="30" y="-46" width="16" height="12" rx="2"/><rect class="c1" x="30" y="-24" width="16" height="12" rx="2"/><path class="c3" d="M-14 0v-26a14 14 0 0 1 28 0V0Z"/></g></g><g class="pop" style="--i:2"><g transform="translate(450 210) scale(1)"><rect class="cw st" x="-58" y="-96" width="116" height="96" rx="6"/><rect class="c5" x="-58" y="-108" width="116" height="16" rx="6"/><path class="c5" d="M-6-88h12v10H16v12H6v10H-6v-10h-10v-12h10Z"/><rect class="c1" x="-46" y="-46" width="16" height="12" rx="2"/><rect class="c1" x="-46" y="-24" width="16" height="12" rx="2"/><rect class="c1" x="30" y="-46" width="16" height="12" rx="2"/><rect class="c1" x="30" y="-24" width="16" height="12" rx="2"/><path class="c3" d="M-14 0v-26a14 14 0 0 1 28 0V0Z"/></g></g>
+  <g class="pop" style="--i:3"><path class="ln5 dash" d="M110 222C110 262 170 262 196 274M280 192v44M450 222c0 40-60 40-86 52"/></g>
+  <g class="pop" style="--i:4"><rect class="cw st" x="180" y="240" width="200" height="146" rx="12"/><path class="ln5" d="M200 272l6 6 11-11M200 300l6 6 11-11M200 328l6 6 11-11"/><path class="ln3" d="M232 273h84M232 301h104M232 329h70"/><path class="c1" d="M180 350h200v24a12 12 0 0 1-12 12H192a12 12 0 0 1-12-12Z"/><path class="ln7" d="M200 368h50M316 368h44"/></g>
+</g><g class="scene" data-scene="2">
+  <g class="pop" style="--i:0"><g transform="rotate(-6 170 220)"><rect class="c7" x="90" y="110" width="160" height="220" rx="14"/><circle class="lnm" cx="170" cy="196" r="38"/><path class="lnm" d="M132 196h76M170 158c-22 22-22 54 0 76M170 158c22 22 22 54 0 76M134 272h72M146 292h48"/></g></g>
+  <g class="pop" style="--i:1"><g transform="rotate(5 360 200)"><rect class="cw st" x="270" y="80" width="190" height="230" rx="10"/><path class="c7" d="M296 104h10v8h8v10h-8v8h-10v-8h-8v-10h8Z"/><path class="ln3" d="M330 118h96M294 154h142M294 178h142M294 202h110M294 226h126"/><circle class="sun" cx="418" cy="272" r="22"/><path class="lnw" d="M408 272l7 7 13-14"/><path class="ln5" d="M296 276c10-18 18 14 28-2s16 8 30-4"/></g></g>
+  <g class="pop" style="--i:2"><rect class="cw st" x="216" y="276" width="150" height="112" rx="12"/><path class="c5" d="M216 306v-18a12 12 0 0 1 12-12h126a12 12 0 0 1 12 12v18Z"/><rect class="c1" x="232" y="318" width="16" height="14" rx="3"/><rect class="c1" x="232" y="340" width="16" height="14" rx="3"/><rect class="c1" x="232" y="362" width="16" height="14" rx="3"/><rect class="c1" x="257" y="318" width="16" height="14" rx="3"/><rect class="c1" x="257" y="340" width="16" height="14" rx="3"/><rect class="c1" x="257" y="362" width="16" height="14" rx="3"/><rect class="c1" x="282" y="318" width="16" height="14" rx="3"/><rect class="c1" x="282" y="340" width="16" height="14" rx="3"/><rect class="c1" x="282" y="362" width="16" height="14" rx="3"/><rect class="c1" x="307" y="318" width="16" height="14" rx="3"/><rect class="sun" x="307" y="340" width="16" height="14" rx="3"/><rect class="c1" x="307" y="362" width="16" height="14" rx="3"/><rect class="c1" x="332" y="318" width="16" height="14" rx="3"/><rect class="c1" x="332" y="340" width="16" height="14" rx="3"/><rect class="c1" x="332" y="362" width="16" height="14" rx="3"/></g>
+</g><g class="scene" data-scene="3">
+  <g class="pop" style="--i:0"><rect class="cw st" x="90" y="60" width="380" height="250" rx="14"/><path class="c1" d="M90 74a14 14 0 0 1 14-14h352a14 14 0 0 1 14 14v40H90Z"/><path class="c7" d="M272 76h16v10h10v12h-10v10h-16V98h-10V86h10Z"/><rect class="c1" x="112" y="140" width="70" height="90" rx="6"/><rect class="c1" x="378" y="140" width="70" height="90" rx="6"/><path class="lnw" d="M147 140v90M413 140v90"/></g>
+  <g class="pop" style="--i:1"><g transform="translate(214 226)"><path class="c5" d="M-34 92V48a34 34 0 0 1 68 0v44Z"/><circle class="skin" cy="-10" r="24"/><path class="c9" d="M-25-8a25 25 0 0 1 50-4c-14 2-28-4-34-10-2 6-8 10-16 14Z"/></g></g>
+  <g class="pop" style="--i:2"><g transform="translate(350 226)"><path class="c7" d="M-34 92V48a34 34 0 0 1 68 0v44Z"/><circle class="skin" cy="-10" r="24"/><path class="c9" d="M-25-8a25 25 0 0 1 50-4c-14 2-28-4-34-10-2 6-8 10-16 14Z"/></g><path class="lnw" d="M334 262l16 20 16-20"/></g>
+  <g class="pop" style="--i:3"><g transform="translate(282 270) scale(.9)"><path class="c5" d="M-30-20h20l7 8h33v32a5 5 0 0 1-5 5h-50a5 5 0 0 1-5-5Z"/><path class="c3" d="M-30-4h60v24a5 5 0 0 1-5 5h-50a5 5 0 0 1-5-5Z"/><path class="ln7" d="M-8 10l6 6 12-12"/></g></g>
+  <g class="pop" style="--i:1"><rect class="c9" x="70" y="312" width="420" height="16" rx="8"/><path class="c3" d="M92 328h376v52a10 10 0 0 1-10 10H102a10 10 0 0 1-10-10Z"/><path class="ln7" d="M200 358h160"/></g>
+</g>
+        </svg>
+        <div class="track-line" aria-hidden="true"><span class="track-fill"></span><span class="track-dot"></span></div>
+        <nav class="stage-nav" aria-label="Steps"><a href="#step-1" data-step="0" aria-current=step>Reports</a><a href="#step-2" data-step="1">Estimates</a><a href="#step-3" data-step="2">Visa</a><a href="#step-4" data-step="3">Handover</a></nav>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="jstep" id="step-1"><h3>1. Share Reports</h3><dl>
+          <div class="lane"><dt>You</dt><dd>Send existing reports and scans through the upload link we email you.</dd></div>
+          <div class="lane healo"><dt>Healow</dt><dd>Checks the file is complete and organizes it. We don&rsquo;t interpret it.</dd></div>
+          <div class="lane"><dt>Hospital</dt><dd>Not involved until you approve sharing.</dd></div>
+        </dl></li>
+        <li class="jstep" id="step-2"><h3>2. Hospital Matching &amp; Estimates</h3><dl>
+          <div class="lane"><dt>You</dt><dd>Compare written responses and put questions to the surgeon.</dd></div>
+          <div class="lane healo"><dt>Healow</dt><dd>Requests physician opinions and itemized estimates from accredited hospitals.</dd></div>
+          <div class="lane"><dt>Hospital</dt><dd>Reviews your records and issues the opinion and the estimate.</dd></div>
+        </dl></li>
+        <li class="jstep" id="step-3"><h3>3. Visa Invitation &amp; Scheduling</h3><dl>
+          <div class="lane"><dt>You</dt><dd>Apply for the visa on the Government of India portal and book your own travel.</dd></div>
+          <div class="lane healo"><dt>Healow</dt><dd>Coordinates the invitation letter and confirms dates with the hospital.</dd></div>
+          <div class="lane"><dt>Hospital</dt><dd>Issues the letter and reserves your admission date.</dd></div>
+        </dl></li>
+        <li class="jstep" id="step-4"><h3>4. Handover to International Desk</h3><dl>
+          <div class="lane"><dt>You</dt><dd>Meet the desk, sign the hospital&rsquo;s consent forms and pay the hospital.</dd></div>
+          <div class="lane healo"><dt>Healow</dt><dd>Introduces you to the International Patient Desk and hands over the paperwork.</dd></div>
+          <div class="lane"><dt>Hospital</dt><dd>Takes responsibility for all care, billing and discharge records.</dd></div>
+        </dl></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- SPECIALTIES -->
+<section id="specialties" aria-labelledby="spec-title">
+  <div class="mx-auto max-w-[1200px] px-5 md:px-8 py-16 lg:py-20">
+    <h2 id="spec-title" class="max-w-[20ch]">Planned surgery in six established specialties</h2>
+    <p class="mt-4 max-w-[60ch]">Whether a procedure is suitable for you is decided by the treating physician, never by Healow.</p>
+    <div id="spec-grid" class="spec-grid mt-10"></div>
+  </div>
+</section>
+
+<!-- WHY HEALO & TRANSPARENCY -->
+<section id="compliance" class="bg-mist border-y border-line" aria-labelledby="why-title">
+  <div class="mx-auto max-w-[1200px] px-5 md:px-8 py-16 lg:py-20">
+    <h2 id="why-title" class="max-w-[22ch]">What we do, and what we leave to doctors</h2>
+    <div class="settle mt-10 rounded-2xl bg-accent text-paper p-6 md:p-10 grid gap-10 md:grid-cols-2">
+      <div>
+        <p class="text-xl font-semibold">Healow does</p>
+        <ul class="list-none p-0 mt-4 mb-0 grid gap-3">
+          <li class="flex gap-3"><i data-lucide="check" class="mt-0.5"></i>Connect you with JCI- or NABH-accredited hospitals</li>
+          <li class="flex gap-3"><i data-lucide="check" class="mt-0.5"></i>Request itemized estimates and physician opinions</li>
+          <li class="flex gap-3"><i data-lucide="check" class="mt-0.5"></i>Coordinate the hospital&rsquo;s visa invitation letter</li>
+          <li class="flex gap-3"><i data-lucide="check" class="mt-0.5"></i>Hand your file to the International Patient Desk</li>
+        </ul>
+      </div>
+      <div>
+        <p class="text-xl font-semibold">Healow does not</p>
+        <ul class="list-none p-0 mt-4 mb-0 grid gap-3">
+          <li class="flex gap-3"><i data-lucide="x" class="mt-0.5"></i>Give medical advice, diagnose or prescribe</li>
+          <li class="flex gap-3"><i data-lucide="x" class="mt-0.5"></i>Perform or supervise any treatment</li>
+          <li class="flex gap-3"><i data-lucide="x" class="mt-0.5"></i>Promise a medical result or a visa approval</li>
+          <li class="flex gap-3"><i data-lucide="x" class="mt-0.5"></i>Sell flights or lodging, or act as a travel agency</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MORE -->
+<section aria-labelledby="more-title" class="border-t border-line">
+  <div class="mx-auto max-w-[1200px] px-5 md:px-8 py-16 lg:py-20">
+    <h2 id="more-title">Want the detail?</h2>
+    <ul class="guide-grid list-none p-0 mt-10 mb-0">
+      <li class="rise"><a class="guide" href="prices.html"><svg viewBox="0 0 200 120" aria-hidden="true"><rect class="cw st" x="60" y="14" width="80" height="94" rx="8"/><path class="ln3" d="M74 34h40M74 50h52M74 66h34"/><path class="c1" d="M60 82h80v18a8 8 0 0 1-8 8H68a8 8 0 0 1-8-8Z"/><path class="ln7" d="M74 95h24M112 95h16"/></svg><span>Compare estimated prices</span></a></li>
+      <li class="rise"><a class="guide" href="faq.html"><svg viewBox="0 0 200 120" aria-hidden="true"><path class="cw st" d="M56 22h88a8 8 0 0 1 8 8v48a8 8 0 0 1-8 8h-36l-18 18V86H56a8 8 0 0 1-8-8V30a8 8 0 0 1 8-8Z"/><path class="ln7" d="M88 44a12 12 0 1 1 16 11c-3 1-4 3-4 6M100 71v1"/></svg><span>Common questions</span></a></li>
+      <li class="rise"><a class="guide" href="guides.html"><svg viewBox="0 0 200 120" aria-hidden="true"><path class="ln5 dash" d="M24 84C60 20 100 110 176 36"/><circle class="c7" cx="24" cy="84" r="8"/><circle class="sun" cx="176" cy="36" r="10"/><circle class="c5" cx="98" cy="66" r="7"/></svg><span>Step-by-step guides</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- CONSULTATION FORM -->
+<section id="consultation" class="bg-mist border-t border-line" aria-labelledby="form-title">
+  <div class="mx-auto max-w-[1200px] px-5 md:px-8 py-16 lg:py-20 grid gap-10 lg:grid-cols-12">
+    <div class="lg:col-span-5 lg:pr-8">
+      <h2 id="form-title">Request a free, <span class="whitespace-nowrap">non-clinical</span> case review</h2>
+      <p class="mt-4 max-w-[48ch]">A coordinator replies by email to explain the process and which reports a hospital would ask for.</p>
+      <p class="mt-6 max-w-[48ch] text-ink"><strong class="font-semibold">Leave medical details out of this form.</strong> We send a separate upload link for records once you decide to go ahead.</p>
+      <p class="mt-6 max-w-[48ch]">Healow cannot help with urgent care. In an emergency in the US, call 911.</p>
+      <dl class="mt-8 pt-6 border-t border-line grid gap-4 text-[15px]">
+        <div><dt>Email</dt><dd class="m-0"><a class="link" data-detail="email"></a></dd></div>
+        <div><dt>Phone</dt><dd class="m-0 text-ink" data-detail="phone"></dd></div>
+      </dl>
+    </div>
+
+    <div class="lg:col-span-7">
+      <div class="rounded-2xl border border-line bg-paper p-6 md:p-10">
+        <form id="intake" method="post" class="grid gap-6 sm:grid-cols-2">
+          <div>
+            <label class="label" for="name">Full name</label>
+            <input class="input" id="name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="name-err">
+            <p class="err" id="name-err"></p>
+          </div>
+          <div>
+            <label class="label" for="email">Email</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="email-err">
+            <p class="err" id="email-err"></p>
+          </div>
+          <div>
+            <label class="label" for="state">US state</label>
+            <select class="input" id="state" name="state" autocomplete="address-level1" required aria-describedby="state-err"><option value="">Select a state</option></select>
+            <p class="err" id="state-err"></p>
+          </div>
+          <div>
+            <label class="label" for="specialty">Specialty</label>
+            <select class="input" id="specialty" name="specialty" required aria-describedby="specialty-err"><option value="">Select a specialty</option></select>
+            <p class="err" id="specialty-err"></p>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="label" for="timeline">Preferred timeline</label>
+            <select class="input" id="timeline" name="timeline" required aria-describedby="timeline-err">
+              <option value="">Select a timeline</option>
+              <option>1 to 3 months</option>
+              <option>3 to 6 months</option>
+              <option>More than 6 months</option>
+              <option>Researching, no date yet</option>
+            </select>
+            <p class="err" id="timeline-err"></p>
+          </div>
+          <div class="trap" aria-hidden="true"><label>Company website<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="sm:col-span-2">
+            <div class="flex gap-3">
+              <input class="check" id="consent" name="consent" type="checkbox" required aria-describedby="consent-err">
+              <label for="consent" class="text-[15px]">I understand that Healow is a non-clinical consultancy and does not provide medical advice. I authorize Healow to use these details, including my specialty of interest, to handle my inquiry as described in the <a class="link" href="#privacy-policy">Privacy Policy</a>.</label>
+            </div>
+            <p class="err" id="consent-err"></p>
+          </div>
+          <div class="sm:col-span-2">
+            <button class="btn btn-primary w-full sm:w-auto" id="submit" type="submit">Request a Consultation</button>
+            <p class="err" id="form-err" role="alert"></p>
+          </div>
+        </form>
+        <div id="confirmation" tabindex="-1" hidden>
+          <h3 id="confirm-title" class="text-2xl"></h3>
+          <p id="confirm-text" class="mt-3 max-w-[54ch]"></p>
+          <button type="button" class="btn btn-quiet mt-6" id="again">Start another request</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer class="border-t border-line">
+  <div class="mx-auto max-w-[1200px] px-5 md:px-8 pt-16 pb-12">
+    <div class="rounded-2xl border border-line bg-mist p-6 md:p-8 grid gap-4 lg:grid-cols-12">
+      <p class="lg:col-span-4 text-ink text-lg font-semibold">Non-clinical legal disclaimer</p>
+      <p class="lg:col-span-8 max-w-[75ch]">Healow is a non-clinical consultancy and patient-hospital connector. It is not a hospital, medical provider, insurer or licensed travel agency. It does not provide medical advice, diagnosis, prescriptions or treatment. All clinical decisions, quotes and care are the sole responsibility of the treating hospital and its physicians. Cost figures are estimated ranges and non-binding. Always consult a licensed physician before making a medical decision.</p>
+    </div>
+    <div class="mt-12 grid gap-10 md:grid-cols-12 text-[15px]">
+      <dl class="md:col-span-8 m-0 grid gap-6 sm:grid-cols-2">
+        <div><dt>Partnership firm</dt><dd class="m-0 mt-1 text-ink font-medium" data-detail="companyName"></dd></div>
+        <div><dt>GSTIN</dt><dd class="m-0 mt-1 text-ink" data-detail="gstin"></dd></div>
+        <div><dt>Principal place of business, India</dt><dd class="m-0 mt-1 text-ink" data-detail="registeredOffice"></dd></div>
+        <div><dt>Contact</dt><dd class="m-0 mt-1"><a class="link" data-detail="email"></a><span class="block text-ink" data-detail="phone"></span></dd></div>
+      </dl>
+      <ul class="md:col-span-4 list-none m-0 p-0 grid gap-3 content-start">
+        <li><a class="link" href="#compliance">What Healow does and does not do</a></li>
+        <li><a class="link" href="prices.html">Prices</a></li>
+        <li><a class="link" href="faq.html">FAQ</a></li>
+        <li><a class="link" href="guides.html">Guides</a></li>
+        <li data-pay="on" hidden><a class="link" href="pay.html">Pay a Healow invoice</a></li>
+        <li><a class="link" href="#privacy-policy">Privacy Policy</a></li>
+        <li><a class="link" href="#terms-of-service">Terms of Service</a></li>
+        <li><a class="link" href="#non-clinical-disclaimer">Non-Clinical Disclaimer</a></li>
+        <li><button type="button" class="link" id="cookie-settings">Cookie settings</button></li>
+      </ul>
+    </div>
+    <p class="mt-12 mb-0 text-sm">&copy; <span id="year">2026</span> <span data-detail="companyName"></span></p>
+  </div>
+</footer>
+
+<!-- POLICY DIALOGS: starting drafts. Have counsel review them before launch. -->
+<dialog class="policy" id="privacy-policy" aria-labelledby="pp-title">
+  <div class="flex items-center justify-between gap-4 pl-6 pr-3 py-3 border-b border-line"><p id="pp-title" class="text-lg font-semibold text-ink">Privacy Policy</p><button type="button" class="iconbtn" data-close aria-label="Close Privacy Policy"><i data-lucide="x"></i></button></div>
+  <div class="sheet-body" tabindex="0">
+    <p class="mt-4">Effective date: <span data-detail="policyDate"></span></p>
+    <h3>Who we are</h3><p><span data-detail="companyName"></span> is a non-clinical consultancy and partnership firm in India. It decides how the information described here is used.</p>
+    <h3>What we collect</h3><ul><li>Inquiry details: name, email, US state, specialty of interest, preferred timeline and your consent record.</li><li>Medical records, only if you later choose to send them through the upload link we provide.</li><li>Cookie choice, and measurement data only if you accept cookies.</li></ul>
+    <h3>Health information</h3><p>Your specialty of interest and your records can reveal something about your health. We use them only to answer your inquiry and, with your approval for each hospital, to request an opinion or estimate. We do not sell them, and we do not use them for advertising or share them with advertising platforms.</p>
+    <h3>Who receives it</h3><p>Hospitals you approve, and service providers that host our systems or process payments under contract. Information is handled in India and may be handled in the United States.</p>
+    <h3>Payments</h3><p>If you pay a Healow invoice online, the payment provider named on our payment page collects and processes your payment details on its own page. Healow sees the invoice, amount and payment status, never your full card number.</p>
+    <h3>Where we keep inquiries</h3><p>Inquiry details are stored in a private Google spreadsheet that only authorized Healow staff can open. Google stores it for us as a service provider. It is kept separate from advertising.</p>
+    <h3>Cookies and Google services</h3><p>Advertising and analytics storage is off until you select Accept. Ad personalization stays off in either case. You can change your choice through Cookie settings in the footer.</p>
+    <h3>How long we keep it</h3><p>We keep inquiry details for <span data-detail="retentionPeriod"></span> after our last contact, unless the law requires longer or you ask us to delete them sooner.</p>
+    <h3>Your choices</h3><p>You can ask for access, correction, deletion, or withdrawal of consent by emailing <a class="link" data-detail="email"></a>. Some US states and Indian law give you additional rights, including the right to appeal or complain. Grievance contact: <span data-detail="privacyContact"></span>.</p>
+  </div>
+</dialog>
+
+<dialog class="policy" id="terms-of-service" aria-labelledby="ts-title">
+  <div class="flex items-center justify-between gap-4 pl-6 pr-3 py-3 border-b border-line"><p id="ts-title" class="text-lg font-semibold text-ink">Terms of Service</p><button type="button" class="iconbtn" data-close aria-label="Close Terms of Service"><i data-lucide="x"></i></button></div>
+  <div class="sheet-body" tabindex="0">
+    <p class="mt-4">Effective date: <span data-detail="policyDate"></span></p>
+    <h3>What Healow provides</h3><p>Administrative coordination: introductions to accredited hospitals, collection of estimates and physician opinions, help with hospital invitation letters, and handover to the hospital&rsquo;s International Patient Desk.</p>
+    <h3>What Healow does not provide</h3><p>Medical advice, diagnosis, prescriptions, treatment, insurance, visa decisions, or travel agency services.</p>
+    <h3>Estimates</h3><p>All figures are estimated ranges and non-binding. Final quotes are issued solely by the treating hospital after reviewing medical records, and can change if your clinical needs change.</p>
+    <h3>Payments, and how Healow is paid</h3><p>You pay the hospital directly for treatment. You pay Healow separately: <span data-detail="howHealoIsPaid"></span>. Healow sends you an invoice and tells you how it can be paid.</p>
+    <h3>Refunds and cancellation</h3><p><span data-detail="refundTerms"></span></p>
+    <h3>Your relationship with the hospital</h3><p>Your treatment contract is with the hospital. The hospital and its physicians are responsible for clinical care, consent, billing and records.</p>
+    <h3>Your responsibilities</h3><p>Give accurate information, consult your own physician, and arrange your visa, travel, insurance and follow-up care.</p>
+    <h3>Liability and governing law</h3><p><span data-detail="legalTerms"></span></p>
+  </div>
+</dialog>
+
+<dialog class="policy" id="non-clinical-disclaimer" aria-labelledby="nd-title">
+  <div class="flex items-center justify-between gap-4 pl-6 pr-3 py-3 border-b border-line"><p id="nd-title" class="text-lg font-semibold text-ink">Non-Clinical Disclaimer</p><button type="button" class="iconbtn" data-close aria-label="Close Non-Clinical Disclaimer"><i data-lucide="x"></i></button></div>
+  <div class="sheet-body" tabindex="0">
+    <h3>No medical advice</h3><p>Nothing on this site or in our messages is medical advice, a diagnosis, or a recommendation to have a procedure. Contacting Healow does not create a physician-patient relationship.</p>
+    <h3>No promised results</h3><p>All surgery carries risk, and results vary from person to person. Healow makes no promise about medical outcomes, recovery, cost, visa approval or travel.</p>
+    <h3>Independent hospitals</h3><p>Hospitals and physicians are independent of Healow and solely responsible for the care they provide. Accreditation is granted by JCI or NABH, not by Healow, and neither body endorses Healow.</p>
+    <h3>Speak to your physician</h3><p>Talk to a licensed physician who knows your history before deciding on surgery or travel, and arrange follow-up care before you leave.</p>
+    <h3>Emergencies</h3><p>Healow does not handle urgent care. In an emergency in the US, call 911.</p>
+  </div>
+</dialog>
+
+<!-- COOKIE BANNER -->
+<div id="cookie-banner" class="fixed inset-x-0 bottom-0 z-50 bg-paper border-t border-line" role="region" aria-label="Cookie consent" hidden>
+  <div class="mx-auto max-w-[1200px] px-5 md:px-8 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <p class="text-sm m-0 max-w-[75ch]">We use optional cookies to measure ads and site use. They stay off unless you accept. See the <a class="link" href="#privacy-policy">Privacy Policy</a>.</p>
+    <div class="flex gap-2">
+      <button type="button" class="btn btn-quiet btn-small flex-1" data-consent="declined">Decline</button>
+      <button type="button" class="btn btn-quiet btn-small flex-1" data-consent="accepted">Accept</button>
+    </div>
+  </div>
+</div>
+
+<script src="content.js"></script>
+<script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" onload="lucide.createIcons({ attrs: { 'aria-hidden': 'true' } })"></script>
+</body>
+</html>

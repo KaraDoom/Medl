@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay a Healow invoice</title>
+<meta name="description" content="Pay the consultancy fee on your Healow invoice online.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Cpath d='M10 8v16M22 8v16M10 19c2-5 10-5 12 0' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<!-- No advertising or analytics tag is loaded on this page, on purpose. -->
+<style>
+:root { --paper: #FFFFFF; --mist: #F8FAFC; --accent: #0F766E; --accent-deep: #115E59; --mint: #CCFBF1; --ink: #0F172A; --body: #475569; --line: #E2E8F0; --field: #64748B; --error: #B42318; --face: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, sans-serif; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--mist); color: var(--body); font: 400 16px/1.6 var(--face); -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+h1, h2, p, dl, dd { margin: 0; }
+h1, h2 { color: var(--ink); font-weight: 600; text-wrap: balance; }
+h1 { font-size: clamp(1.875rem, 1.3rem + 1.9vw, 2.75rem); line-height: 1.14; letter-spacing: -.025em; }
+h2 { font-size: 1.25rem; line-height: 1.4; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+header { background: var(--paper); border-bottom: 1px solid var(--line); }
+header .wrap { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; font-size: 1.25rem; text-decoration: none; }
+.link { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
+main { flex: 1; padding: 64px 0 96px; }
+.cols { display: grid; gap: 40px; }
+.cols > * { min-width: 0; }
+.cols p + p { margin-top: 16px; }
+h1 + p { margin-top: 16px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.pad { padding: 24px; }
+label { display: block; margin-bottom: 8px; color: var(--ink); font-weight: 500; font-size: .9375rem; }
+.row + .row, .row + .btn { margin-top: 24px; }
+input { width: 100%; height: 48px; padding: 0 16px; border: 1px solid var(--field); border-radius: 10px; background: var(--paper); color: var(--ink); font: 400 1rem/1.5 var(--face); }
+input:focus-visible { outline-offset: 0; border-radius: 10px; }
+input[aria-invalid="true"] { border-color: var(--error); }
+.err { margin-top: 8px; color: var(--error); font-size: .875rem; }
+.err:empty { display: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--accent); color: var(--paper); font: 600 1rem/1.2 var(--face); text-decoration: none; cursor: pointer; transition: background-color .16s ease; }
+.btn[disabled] { opacity: .6; cursor: not-allowed; }
+.plain { margin-top: 16px; padding: 0; min-height: 44px; border: 0; background: none; font: 500 1rem/1.5 var(--face); text-decoration: underline; cursor: pointer; }
+#others.split { border-top: 1px solid var(--line); }
+#other-list { display: grid; gap: 12px; margin-top: 24px; }
+.btn-quiet { background: var(--paper); color: var(--ink); border: 1px solid var(--field); }
+.total { background: var(--mint); color: var(--ink); padding: 24px; }
+.amount { font-size: 2.25rem; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.note { font-size: .875rem; }
+footer { border-top: 1px solid var(--line); background: var(--paper); padding: 24px 0; font-size: .875rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+@media (hover: hover) { .btn:hover { background: var(--accent-deep); } .btn-quiet:hover { background: var(--mist); } }
+@media (min-width: 768px) { .wrap { padding: 0 32px; } .pad, .total { padding: 32px; } }
+@media (min-width: 1024px) { .cols { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 80px; align-items: start; } main { padding: 96px 0; } }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+<script src="details.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M10 8v16M22 8v16M10 19c2-5 10-5 12 0" fill="none" stroke="var(--paper)" stroke-width="3" stroke-linecap="round"/></svg>Healow</a>
+  <a class="link" href="index.html">Back to site</a>
+</div></header>
+
+<main><div class="wrap cols">
+  <div>
+    <h1>Pay your Healow invoice</h1>
+    <p id="intro">Have your invoice number ready.</p>
+    <p>This page is for Healow&rsquo;s consultancy fee only. Pay for treatment directly to your hospital, never through Healow.</p>
+    <p>Healow never asks for card numbers by phone, email or chat.</p>
+    <p>Something not right on your invoice? Email <a class="link" data-email></a> before you pay.</p>
+  </div>
+
+  <div class="card">
+    <section id="call" class="pad" aria-labelledby="call-title">
+      <h2 id="call-title">Call us to arrange payment</h2>
+      <p style="margin-top:8px">Online payment is not available right now. Tell us your invoice number and we will explain how to pay.</p>
+      <a class="btn" id="call-link" style="margin-top:24px" hidden></a>
+      <p class="note" style="margin-top:16px">Or email <a class="link" data-email></a>.</p>
+    </section>
+    <form id="lookup" class="pad" method="post" novalidate hidden>
+      <div class="row"><label for="number">Invoice number</label><input id="number" name="number" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-describedby="number-err"><p class="err" id="number-err"></p></div>
+      <div class="row"><label for="email">Email on the invoice</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="email-err"><p class="err" id="email-err"></p></div>
+      <button class="btn" id="find" type="submit" style="margin-top:24px">Find my invoice</button>
+      <p class="err" id="form-err" role="alert"></p>
+    </form>
+    <section id="result" tabindex="-1" aria-labelledby="result-title" hidden>
+      <div class="pad"><h2 id="result-title"></h2><p id="result-text"></p></div>
+      <div class="total" id="total"><p id="total-label"></p><p class="amount" id="amount"></p></div>
+      <div class="pad">
+        <a class="btn" id="pay" rel="noopener"></a>
+        <p class="note" id="terms" style="margin-top:16px">By paying you accept the <a class="link" href="index.html#terms-of-service">Terms of Service</a>, including the refund terms.</p>
+        <button type="button" class="link plain" id="again">Look up another invoice</button>
+      </div>
+    </section>
+    <section id="others" class="pad" aria-labelledby="others-title" hidden>
+      <h2 id="others-title">Pay with</h2>
+      <p style="margin-top:8px">You will finish on the provider&rsquo;s own page. Enter your invoice number as the reference, and check that the amount matches your invoice.</p>
+      <div id="other-list"></div>
+      <p class="note" style="margin-top:16px">By paying you accept the <a class="link" href="index.html#terms-of-service">Terms of Service</a>, including the refund terms.</p>
+    </section>
+  </div>
+</div></main>
+
+<footer><div class="wrap"><span id="company"></span><nav aria-label="Policies"><a class="link" href="index.html#privacy-policy">Privacy Policy</a><a class="link" href="index.html#terms-of-service">Terms and refunds</a></nav></div></footer>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var D = window.HEALO || {};
+  $('company').textContent = D.companyName || 'Healow';
+  document.querySelectorAll('[data-email]').forEach(function (mail) {
+    mail.textContent = D.email || '';
+    mail.href = 'mailto:' + (D.email || '');
+  });
+
+  // Payment switch. Anything other than true means "call us".
+  var methods = D.paymentsEnabled === true ? (D.paymentMethods || []).filter(function (m) { return m.enabled === true; }) : [];
+  var lookup = methods.filter(function (m) { return m.link === 'invoice-lookup'; })[0];
+  var others = methods.filter(function (m) { return /^https:\/\//.test(m.link); });
+  if (D.phone) {
+    $('call-link').textContent = 'Call ' + D.phone;
+    $('call-link').href = 'tel:' + D.phone.replace(/[^\d+]/g, '');
+    $('call-link').hidden = false;
+  }
+  $('call').hidden = !!(lookup || others.length);
+  $('lookup').hidden = !lookup;
+  if (lookup) {
+    $('intro').textContent = 'Enter the invoice number and the email address the invoice was sent to. You will see the amount before you pay.';
+    $('pay').textContent = 'Continue to ' + lookup.name;
+    $('others-title').textContent = 'Or pay with';
+  }
+  $('others').hidden = !others.length;
+  $('others').classList.toggle('split', !!lookup);
+  others.forEach(function (m) {
+    var a = document.createElement('a');
+    a.className = 'btn btn-quiet';
+    a.href = m.link;
+    a.rel = 'noopener';
+    a.textContent = m.name;
+    $('other-list').appendChild(a);
+  });
+
+  // Invoice links can carry the number: /pay?invoice=HEALOW-0001
+  $('number').value = (new URLSearchParams(location.search).get('invoice') || '').slice(0, 40);
+
+  function money(minor, currency) {
+    var f = new Intl.NumberFormat('en-US', { style: 'currency', currency: currency, currencyDisplay: currency === 'USD' ? 'symbol' : 'code' });
+    return f.format(minor / Math.pow(10, f.resolvedOptions().maximumFractionDigits)) + (currency === 'USD' ? ' USD' : '');
+  }
+  function mark(id, msg) {
+    $(id + '-err').textContent = msg;
+    if (msg) $(id).setAttribute('aria-invalid', 'true'); else $(id).removeAttribute('aria-invalid');
+    return !msg;
+  }
+
+  $('lookup').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('form-err').textContent = '';
+    var number = $('number').value.trim(), email = $('email').value.trim();
+    var a = mark('number', number ? '' : 'Enter the invoice number.');
+    var b = mark('email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? '' : 'Enter an email address, like name@example.com.');
+    if (!a || !b) { $(a ? 'email' : 'number').focus(); return; }
+
+    $('find').disabled = true;
+    $('find').textContent = 'Looking up';
+    fetch('/api/invoice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ number: number, email: email }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw { shown: j.error }; return j; }); })
+      .then(show)
+      .catch(function (err) { $('form-err').textContent = (err && err.shown) || 'We could not look up your invoice. Try again, or use the link in your invoice email.'; })
+      .then(function () { $('find').disabled = false; $('find').textContent = 'Find my invoice'; });
+  });
+
+  function show(inv) {
+    var open = inv.state === 'open';
+    $('result-title').textContent = 'Invoice ' + inv.number;
+    $('result-text').textContent = open ? 'Healow consultancy fee' : inv.state === 'paid' ? 'This invoice is already paid. Nothing more is due.' : 'This invoice has expired. Email us for a new one.';
+    $('total').hidden = inv.state === 'expired';
+    $('total-label').textContent = open ? 'Amount due' : 'Invoice total';
+    $('amount').textContent = money(inv.amount, inv.currency);
+    $('pay').hidden = $('terms').hidden = !open;
+    if (open) $('pay').href = inv.payUrl;
+    $('lookup').hidden = true;
+    $('result').hidden = false;
+    $('result').focus();
+  }
+  $('again').addEventListener('click', function () { $('result').hidden = true; $('lookup').hidden = false; $('lookup').reset(); $('number').focus(); });
+})();
+</script>
+</body>
+</html>

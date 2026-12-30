@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Business details live in details.js. Edit them there, not here. -->
+<script src="details.js"></script>
+<script>
+  document.documentElement.classList.add('js');
+  if (!window.HEALO) {
+    window.HEALO = {};
+    console.error('Healow: details.js is missing or has a typo, so no details are shown. Check for a missing quote or comma.');
+  }
+  window.HEALO_CONFIG = {
+    formEndpoint: window.HEALO.formEndpoint || '',
+    googleTagId: window.HEALO.googleTagId || '',
+    consentTextVersion: '2026-12'
+  };
+
+  // Google Consent Mode v2. Defaults are set before any Google tag can load.
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    functionality_storage: 'granted',
+    security_storage: 'granted',
+    wait_for_update: 500
+  });
+  gtag('set', 'ads_data_redaction', true);
+
+  window.healoConsent = (function () {
+    var KEY = 'healo_consent_v1';
+    function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+    function apply(choice) {
+      var v = choice === 'accepted' ? 'granted' : 'denied';
+      gtag('consent', 'update', {
+        ad_storage: v,
+        ad_user_data: v,
+        analytics_storage: v,
+        // Stays denied even on Accept: Google treats surgical procedures as a sensitive
+        // health category that cannot be used for personalized advertising.
+        ad_personalization: 'denied'
+      });
+      document.documentElement.dataset.consent = choice;
+    }
+    var saved = read();
+    // Global Privacy Control counts as Decline unless the visitor has chosen otherwise here.
+    if (!saved && navigator.globalPrivacyControl) saved = 'declined';
+    if (saved === 'accepted' || saved === 'declined') apply(saved);
+    return {
+      current: function () { return saved; },
+      set: function (choice) {
+        saved = choice;
+        try { localStorage.setItem(KEY, choice); } catch (e) { /* the choice lasts for this visit */ }
+        apply(choice);
+      }
+    };
+  })();
+
+  if (window.HEALO_CONFIG.googleTagId) {
+    var tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(window.HEALO_CONFIG.googleTagId);
+    document.head.appendChild(tag);
+    gtag('js', new Date());
+    gtag('config', window.HEALO_CONFIG.googleTagId, { allow_google_signals: false, allow_ad_personalization_signals: false });
+  }
+</script>
+
+<title>Estimated prices, US and India | Healow</title>
+<meta name="description" content="Estimated, non-binding price ranges for five procedures in the US and India, with sources and what is not included.">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Healow">
+<meta property="og:title" content="Estimated prices, US and India | Healow">
+<meta property="og:description" content="Estimated, non-binding price ranges for five procedures in the US and India, with sources and what is not included.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Cpath d='M10 8v16M22 8v16M10 19c2-5 10-5 12 0' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+    --color-paper: #FFFFFF;
+    --color-mist: #F8FAFC;
+    --color-accent: #0F766E;
+    --color-mint: #CCFBF1;
+    --color-ink: #0F172A;
+    --color-body: #475569;
+    --color-line: #E2E8F0;
+  }
+</style>
+
+<link rel="stylesheet" href="site.css">
+</head>
+
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- NAVBAR -->
+<header class="sticky top-0 z-40 bg-paper border-b border-line">
+  <nav class="mx-auto max-w-[1200px] px-5 md:px-8 h-[72px] flex items-center justify-between gap-6" aria-label="Main">
+    <a href="index.html" class="flex items-center gap-2.5 text-ink no-underline" aria-label="Healow, back to top">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M10 8v16M22 8v16M10 19c2-5 10-5 12 0" fill="none" stroke="var(--paper)" stroke-width="3" stroke-linecap="round"/></svg>
+      <span class="text-xl font-semibold tracking-tight">Healow</span>
+    </a>
+    <div class="hidden lg:flex items-center gap-8">
+      <a class="navlink" href="index.html#how-it-works">How It Works</a>
+      <a class="navlink" href="index.html#specialties">Specialties</a>
+      <a class="navlink" aria-current="page" href="prices.html">Prices</a>
+      <a class="navlink" href="faq.html">FAQ</a>
+      <a class="navlink" href="guides.html">Guides</a>
+    </div>
+    <div class="flex items-center gap-2">
+      <a class="btn btn-primary btn-small" href="index.html#consultation">Free Case Review</a>
+      <div class="lg:hidden">
+        <button type="button" class="iconbtn" id="menu-button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path id="menu-lines" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <span class="readbar" aria-hidden="true"></span>
+  <div id="mobile-menu" hidden>
+    <div class="lg:hidden border-t border-line bg-paper px-5 md:px-8 py-3 flex flex-col">
+      <a class="navlink" href="index.html#how-it-works">How It Works</a>
+      <a class="navlink" href="index.html#specialties">Specialties</a>
+      <a class="navlink" aria-current="page" href="prices.html">Prices</a>
+      <a class="navlink" href="faq.html">FAQ</a>
+      <a class="navlink" href="guides.html">Guides</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<!-- COST COMPARISON -->
+<section id="costs" aria-labelledby="costs-title">
+  <div class="mx-auto max-w-[1200px] px-5 md:px-8 py-16 lg:py-20">
+    <div class="grid gap-6 lg:grid-cols-12 items-end">
+      <div class="lg:col-span-7">
+        <h1 id="costs-title">What five procedures are estimated to cost, side by side</h1>
+        <p class="mt-4 max-w-[60ch]">Typical US self-pay ranges next to ranges published for private hospitals in India. Your own figure depends on your records.</p>
+      </div>
+      <div class="lg:col-span-5 flex flex-wrap lg:justify-end gap-2" role="group" aria-label="Filter procedures">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-filter="joint" aria-pressed="false">Joints</button>
+        <button type="button" class="chip" data-filter="heart" aria-pressed="false">Heart</button>
+        <button type="button" class="chip" data-filter="spine" aria-pressed="false">Spine</button>
+        <button type="button" class="chip" data-filter="dental" aria-pressed="false">Dental</button>
+      </div>
+    </div>
+    <p class="sr-only" id="filter-status" role="status"></p>
+
+    <div class="mt-10 rounded-2xl border border-line bg-paper overflow-hidden">
+      <table class="cost nums">
+        <caption class="sr-only">Estimated, non-binding price ranges in US dollars for five procedures, United States and India</caption>
+        <thead>
+          <tr>
+            <th scope="col">Procedure</th>
+            <th scope="col">US, Estimated Range (Non-Binding)</th>
+            <th scope="col">India, Estimated Range (Non-Binding)</th>
+            <th scope="col" class="w-[30%]"><span class="inline-flex items-center gap-2 mr-4"><span class="key" aria-hidden="true"></span>US</span><span class="inline-flex items-center gap-2"><span class="key india" aria-hidden="true"></span>India</span></th>
+          </tr>
+        </thead>
+        <tbody id="cost-rows"></tbody>
+      </table>
+      <noscript><p class="p-6">Turn on JavaScript to see the comparison.</p></noscript>
+    </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-12">
+      <p class="lg:col-span-7 text-[15px] max-w-[70ch]"><strong class="font-semibold text-ink">These are not quotes.</strong> Final quotes are issued solely by the treating hospital after reviewing medical records. India ranges exclude flights, lodging, visa fees, travel insurance and care after you return. Bars are scaled within each procedure.</p>
+      <details class="lg:col-span-5 text-[15px]">
+        <summary class="link">Where these ranges come from</summary>
+        <div class="mt-3">
+          <p>Compiled by Healow in December 2026 from published third-party ranges. They are general market figures, not prices offered by a specific hospital.</p>
+          <ul class="mt-2 pl-5 list-disc">
+            <li>Medical Tourism guide to India, 2026 (US joints, cardiac)</li>
+            <li>PlacidWay (India joints, dental)</li>
+            <li>ThisDay, March 2026 (spinal fusion, US knee)</li>
+            <li>GoodRx (US dental implant)</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="page-end" aria-labelledby="end-title"><div class="mx-auto max-w-[1200px] px-5 md:px-8 py-16 flex flex-col md:flex-row md:items-center justify-between gap-6"><div><h2 id="end-title" class="ask">Ask about your own case</h2><p class="mt-2">Free and non-clinical. A coordinator replies by email.</p></div><a class="btn btn-primary" href="index.html#consultation">Request a Consultation</a></div></section>
+</main>
+
+<!-- FOOTER -->
+<footer class="border-t border-line">
+  <div class="mx-auto max-w-[1200px] px-5 md:px-8 pt-16 pb-12">
+    <div class="rounded-2xl border border-line bg-mist p-6 md:p-8 grid gap-4 lg:grid-cols-12">
+      <p class="lg:col-span-4 text-ink text-lg font-semibold">Non-clinical legal disclaimer</p>
+      <p class="lg:col-span-8 max-w-[75ch]">Healow is a non-clinical consultancy and patient-hospital connector. It is not a hospital, medical provider, insurer or licensed travel agency. It does not provide medical advice, diagnosis, prescriptions or treatment. All clinical decisions, quotes and care are the sole responsibility of the treating hospital and its physicians. Cost figures are estimated ranges and non-binding. Always consult a licensed physician before making a medical decision.</p>
+    </div>
+    <div class="mt-12 grid gap-10 md:grid-cols-12 text-[15px]">
+      <dl class="md:col-span-8 m-0 grid gap-6 sm:grid-cols-2">
+        <div><dt>Partnership firm</dt><dd class="m-0 mt-1 text-ink font-medium" data-detail="companyName"></dd></div>
+        <div><dt>GSTIN</dt><dd class="m-0 mt-1 text-ink" data-detail="gstin"></dd></div>
+        <div><dt>Principal place of business, India</dt><dd class="m-0 mt-1 text-ink" data-detail="registeredOffice"></dd></div>
+        <div><dt>Contact</dt><dd class="m-0 mt-1"><a class="link" data-detail="email"></a><span class="block text-ink" data-detail="phone"></span></dd></div>
+      </dl>
+      <ul class="md:col-span-4 list-none m-0 p-0 grid gap-3 content-start">
+        <li><a class="link" href="index.html#compliance">What Healow does and does not do</a></li>
+        <li><a class="link" href="prices.html">Prices</a></li>
+        <li><a class="link" href="faq.html">FAQ</a></li>
+        <li><a class="link" href="guides.html">Guides</a></li>
+        <li data-pay="on" hidden><a class="link" href="pay.html">Pay a Healow invoice</a></li>
+        <li><a class="link" href="#privacy-policy">Privacy Policy</a></li>
+        <li><a class="link" href="#terms-of-service">Terms of Service</a></li>
+        <li><a class="link" href="#non-clinical-disclaimer">Non-Clinical Disclaimer</a></li>
+        <li><button type="button" class="link" id="cookie-settings">Cookie settings</button></li>
+      </ul>
+    </div>
+    <p class="mt-12 mb-0 text-sm">&copy; <span id="year">2026</span> <span data-detail="companyName"></span></p>
+  </div>
+</footer>
+
+<!-- POLICY DIALOGS: starting drafts. Have counsel review them before launch. -->
+<dialog class="policy" id="privacy-policy" aria-labelledby="pp-title">
+  <div class="flex items-center justify-between gap-4 pl-6 pr-3 py-3 border-b border-line"><p id="pp-title" class="text-lg font-semibold text-ink">Privacy Policy</p><button type="button" class="iconbtn" data-close aria-label="Close Privacy Policy"><i data-lucide="x"></i></button></div>
+  <div class="sheet-body" tabindex="0">
+    <p class="mt-4">Effective date: <span data-detail="policyDate"></span></p>
+    <h3>Who we are</h3><p><span data-detail="companyName"></span> is a non-clinical consultancy and partnership firm in India. It decides how the information described here is used.</p>
+    <h3>What we collect</h3><ul><li>Inquiry details: name, email, US state, specialty of interest, preferred timeline and your consent record.</li><li>Medical records, only if you later choose to send them through the upload link we provide.</li><li>Cookie choice, and measurement data only if you accept cookies.</li></ul>
+    <h3>Health information</h3><p>Your specialty of interest and your records can reveal something about your health. We use them only to answer your inquiry and, with your approval for each hospital, to request an opinion or estimate. We do not sell them, and we do not use them for advertising or share them with advertising platforms.</p>
+    <h3>Who receives it</h3><p>Hospitals you approve, and service providers that host our systems or process payments under contract. Information is handled in India and may be handled in the United States.</p>
+    <h3>Payments</h3><p>If you pay a Healow invoice online, the payment provider named on our payment page collects and processes your payment details on its own page. Healow sees the invoice, amount and payment status, never your full card number.</p>
+    <h3>Where we keep inquiries</h3><p>Inquiry details are stored in a private Google spreadsheet that only authorized Healow staff can open. Google stores it for us as a service provider. It is kept separate from advertising.</p>
+    <h3>Cookies and Google services</h3><p>Advertising and analytics storage is off until you select Accept. Ad personalization stays off in either case. You can change your choice through Cookie settings in the footer.</p>
+    <h3>How long we keep it</h3><p>We keep inquiry details for <span data-detail="retentionPeriod"></span> after our last contact, unless the law requires longer or you ask us to delete them sooner.</p>
+    <h3>Your choices</h3><p>You can ask for access, correction, deletion, or withdrawal of consent by emailing <a class="link" data-detail="email"></a>. Some US states and Indian law give you additional rights, including the right to appeal or complain. Grievance contact: <span data-detail="privacyContact"></span>.</p>
+  </div>
+</dialog>
+
+<dialog class="policy" id="terms-of-service" aria-labelledby="ts-title">
+  <div class="flex items-center justify-between gap-4 pl-6 pr-3 py-3 border-b border-line"><p id="ts-title" class="text-lg font-semibold text-ink">Terms of Service</p><button type="button" class="iconbtn" data-close aria-label="Close Terms of Service"><i data-lucide="x"></i></button></div>
+  <div class="sheet-body" tabindex="0">
+    <p class="mt-4">Effective date: <span data-detail="policyDate"></span></p>
+    <h3>What Healow provides</h3><p>Administrative coordination: introductions to accredited hospitals, collection of estimates and physician opinions, help with hospital invitation letters, and handover to the hospital&rsquo;s International Patient Desk.</p>
+    <h3>What Healow does not provide</h3><p>Medical advice, diagnosis, prescriptions, treatment, insurance, visa decisions, or travel agency services.</p>
+    <h3>Estimates</h3><p>All figures are estimated ranges and non-binding. Final quotes are issued solely by the treating hospital after reviewing medical records, and can change if your clinical needs change.</p>
+    <h3>Payments, and how Healow is paid</h3><p>You pay the hospital directly for treatment. You pay Healow separately: <span data-detail="howHealoIsPaid"></span>. Healow sends you an invoice and tells you how it can be paid.</p>
+    <h3>Refunds and cancellation</h3><p><span data-detail="refundTerms"></span></p>
+    <h3>Your relationship with the hospital</h3><p>Your treatment contract is with the hospital. The hospital and its physicians are responsible for clinical care, consent, billing and records.</p>
+    <h3>Your responsibilities</h3><p>Give accurate information, consult your own physician, and arrange your visa, travel, insurance and follow-up care.</p>
+    <h3>Liability and governing law</h3><p><span data-detail="legalTerms"></span></p>
+  </div>
+</dialog>
+
+<dialog class="policy" id="non-clinical-disclaimer" aria-labelledby="nd-title">
+  <div class="flex items-center justify-between gap-4 pl-6 pr-3 py-3 border-b border-line"><p id="nd-title" class="text-lg font-semibold text-ink">Non-Clinical Disclaimer</p><button type="button" class="iconbtn" data-close aria-label="Close Non-Clinical Disclaimer"><i data-lucide="x"></i></button></div>
+  <div class="sheet-body" tabindex="0">
+    <h3>No medical advice</h3><p>Nothing on this site or in our messages is medical advice, a diagnosis, or a recommendation to have a procedure. Contacting Healow does not create a physician-patient relationship.</p>
+    <h3>No promised results</h3><p>All surgery carries risk, and results vary from person to person. Healow makes no promise about medical outcomes, recovery, cost, visa approval or travel.</p>
+    <h3>Independent hospitals</h3><p>Hospitals and physicians are independent of Healow and solely responsible for the care they provide. Accreditation is granted by JCI or NABH, not by Healow, and neither body endorses Healow.</p>
+    <h3>Speak to your physician</h3><p>Talk to a licensed physician who knows your history before deciding on surgery or travel, and arrange follow-up care before you leave.</p>
+    <h3>Emergencies</h3><p>Healow does not handle urgent care. In an emergency in the US, call 911.</p>
+  </div>
+</dialog>
+
+<!-- COOKIE BANNER -->
+<div id="cookie-banner" class="fixed inset-x-0 bottom-0 z-50 bg-paper border-t border-line" role="region" aria-label="Cookie consent" hidden>
+  <div class="mx-auto max-w-[1200px] px-5 md:px-8 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <p class="text-sm m-0 max-w-[75ch]">We use optional cookies to measure ads and site use. They stay off unless you accept. See the <a class="link" href="#privacy-policy">Privacy Policy</a>.</p>
+    <div class="flex gap-2">
+      <button type="button" class="btn btn-quiet btn-small flex-1" data-consent="declined">Decline</button>
+      <button type="button" class="btn btn-quiet btn-small flex-1" data-consent="accepted">Accept</button>
+    </div>
+  </div>
+</div>
+
+<script src="content.js"></script>
+<script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" onload="lucide.createIcons({ attrs: { 'aria-hidden': 'true' } })"></script>
+</body>
+</html>
