@@ -6,7 +6,7 @@
   4. In Vercel, add GSHEET_URL (the URL) and GSHEET_SECRET (the key), then redeploy.
 */
 var TAB = 'Inquiries';
-var HEADERS = ['Received', 'Status', 'Name', 'Email', 'US state', 'Specialty', 'Timeline', 'Consent given', 'Consent text version'];
+var HEADERS = ['Received', 'Status', 'Name', 'Specialty', 'Email', 'Phone', 'For whom', 'Date of birth', 'US state', 'Timeline', 'Consent given', 'Consent text version'];
 
 function setup() {
   var props = PropertiesService.getScriptProperties();
@@ -26,7 +26,7 @@ function doPost(e) {
     if (!props.getProperty('SECRET') || d.secret !== props.getProperty('SECRET')) return reply_({ ok: false, error: 'wrong key' });
 
     lock.waitLock(10000);
-    tab_().appendRow([new Date(), 'New'].concat([d.name, d.email, d.state, d.specialty, d.timeline, d.consentAt, d.consentTextVersion].map(plain_)));
+    tab_().appendRow([new Date(), 'New'].concat([d.name, d.specialty, d.email, d.phone, d.patient, d.dob, d.state, d.timeline, d.consentAt, d.consentTextVersion].map(plain_)));
     SpreadsheetApp.flush();
   } catch (err) {
     console.error(err);

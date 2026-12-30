@@ -220,8 +220,8 @@
   var form = $('#intake'), submit = $('#submit'), done = $('#confirmation');
   form.noValidate = true;
   var MESSAGES = {
-    name: 'Enter your full name.', email: 'Enter an email address, like name@example.com.', state: 'Select your state.',
-    specialty: 'Select a specialty, or choose Not sure yet.', timeline: 'Select a timeline.', consent: 'Check this box so we can handle your inquiry.'
+    name: 'Enter your name.', specialty: 'Select a specialty, or choose Not sure yet.', email: 'Enter an email address, like name@example.com.',
+    phone: 'Enter a phone number with area code.', dob: 'Enter a past date.', consent: 'Check this box so we can handle your inquiry.'
   };
   var fields = Object.keys(MESSAGES).map(function (id) { return document.getElementById(id); });
 
@@ -229,12 +229,31 @@
     document.getElementById(el.id + '-err').textContent = msg;
     if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
   }
-  function valid(el) {
-    if (el.type === 'checkbox') return el.checked;
+  var today = new Date(), iso = function (d) { return d.toISOString().slice(0, 10); };
+  var adult = iso(new Date(Date.UTC(today.getFullYear() - 18, today.getMonth(), today.getDate())));
+  $('#dob').max = iso(today);
+
+  // Returns the message to show, or nothing when the field is fine.
+  function problem(el) {
     var v = el.value.trim();
-    return el.type === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) : v.length > 0;
+    if (el.type === 'checkbox') return el.checked ? '' : MESSAGES.consent;
+    if (el.id === 'email') {
+      if (!v) return $('#phone').value.trim() ? '' : 'Enter an email or a phone number.';
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : MESSAGES.email;
+    }
+    if (el.id === 'phone') {
+      var digits = v.replace(/\D/g, '').length;
+      return !v || (digits >= 10 && digits <= 15) ? '' : MESSAGES.phone;
+    }
+    if (el.id === 'dob') {
+      if (el.validity.badInput || (v && (v > iso(today) || v < '1900-01-01'))) return MESSAGES.dob;
+      return v > adult && $('#patient').value !== 'My child' ? 'For a patient under 18, a parent or guardian must send this. Choose My child above.' : '';
+    }
+    return v ? '' : MESSAGES[el.id];
   }
-  function check(el) { var ok = valid(el); setError(el, ok ? '' : MESSAGES[el.id]); return ok; }
+  function check(el) { var msg = problem(el); setError(el, msg); return !msg; }
+  $('#phone').addEventListener('input', function () { if ($('#email').getAttribute('aria-invalid')) check($('#email')); });
+  $('#patient').addEventListener('change', function () { if ($('#dob').getAttribute('aria-invalid')) check($('#dob')); });
   fields.forEach(function (el) {
     el.addEventListener(el.matches('input:not([type=checkbox])') ? 'input' : 'change', function () {
       if (el.getAttribute('aria-invalid')) check(el);
@@ -253,7 +272,7 @@
     e.preventDefault();
     $('#form-err').textContent = '';
     var bad = fields.filter(function (el) { return !check(el); });
-    if (bad.length) { bad[0].focus(); return; }
+    if (bad.length) { if (bad[0].id === 'dob') $('#extra').open = true; bad[0].focus(); return; }
     if (form.elements.company_website.value) return; // filled only by bots
 
     if (!CONFIG.formEndpoint) {
@@ -264,14 +283,14 @@
     submit.disabled = true;
     submit.textContent = 'Sending';
     var data = { consent: true, consentTextVersion: CONFIG.consentTextVersion, consentAt: new Date().toISOString() };
-    ['name', 'email', 'state', 'specialty', 'timeline'].forEach(function (id) { data[id] = document.getElementById(id).value.trim(); });
+    ['name', 'specialty', 'email', 'phone', 'patient', 'dob', 'state', 'timeline'].forEach(function (id) { data[id] = document.getElementById(id).value.trim(); });
 
     fetch(CONFIG.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        // No name, email, state or specialty is ever passed to Google.
+        // Nothing typed in the form is ever passed to Google.
         gtag('event', 'generate_lead');
-        confirmState('Your request was received', 'A Healow coordinator will reply by email about next steps. This is an administrative inquiry, not a medical consultation.');
+        confirmState('Your request was received', 'A Healow coordinator will contact you about next steps. This is an administrative inquiry, not a medical consultation.');
         form.reset();
       })
       .catch(function () {

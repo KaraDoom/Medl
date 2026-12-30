@@ -1,6 +1,7 @@
 // POST /api/inquiry  JSON from the consultation form -> one row in the private Google Sheet.
 
-const FIELDS = { name: 100, email: 254, state: 60, specialty: 60, timeline: 60 };
+const REQUIRED = { name: 100, specialty: 60 };
+const OPTIONAL = { email: 254, phone: 30, patient: 40, dob: 10, state: 60, timeline: 60 };
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -20,12 +21,16 @@ module.exports = async function handler(req, res) {
   if (!body || typeof body !== 'object') return res.status(400).json({ error: 'Invalid request.' });
 
   const row = {};
-  for (const [key, max] of Object.entries(FIELDS)) {
+  for (const [key, max] of Object.entries({ ...REQUIRED, ...OPTIONAL })) {
     const v = typeof body[key] === 'string' ? body[key].replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
-    if (!v || v.length > max) return res.status(400).json({ error: 'Check the ' + key + ' field.' });
+    if ((!v && key in REQUIRED) || v.length > max) return res.status(400).json({ error: 'Check the ' + key + ' field.' });
     row[key] = v;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return res.status(400).json({ error: 'Check the email field.' });
+  const digits = row.phone.replace(/\D/g, '').length;
+  if (!row.email && !row.phone) return res.status(400).json({ error: 'Add an email or a phone number.' });
+  if (row.phone && (digits < 10 || digits > 15)) return res.status(400).json({ error: 'Check the phone field.' });
+  if (row.dob && (!/^\d{4}-\d{2}-\d{2}$/.test(row.dob) || row.dob > new Date().toISOString().slice(0, 10))) return res.status(400).json({ error: 'Check the dob field.' });
+  if (row.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return res.status(400).json({ error: 'Check the email field.' });
   if (body.consent !== true) return res.status(400).json({ error: 'Consent is required.' });
   row.consentAt = new Date().toISOString();
   row.consentTextVersion = String(body.consentTextVersion || '').slice(0, 20);

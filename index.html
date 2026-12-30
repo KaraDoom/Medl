@@ -15,7 +15,7 @@
   window.HEALO_CONFIG = {
     formEndpoint: window.HEALO.formEndpoint || '',
     googleTagId: window.HEALO.googleTagId || '',
-    consentTextVersion: '2026-12'
+    consentTextVersion: '2026-12b'
   };
 
   // Google Consent Mode v2. Defaults are set before any Google tag can load.
@@ -302,7 +302,7 @@
   <div class="mx-auto max-w-[1200px] px-5 md:px-8 py-16 lg:py-20 grid gap-10 lg:grid-cols-12">
     <div class="lg:col-span-5 lg:pr-8">
       <h2 id="form-title">Request a free, <span class="whitespace-nowrap">non-clinical</span> case review</h2>
-      <p class="mt-4 max-w-[48ch]">A coordinator replies by email to explain the process and which reports a hospital would ask for.</p>
+      <p class="mt-4 max-w-[48ch]">A coordinator gets in touch by email or phone to explain the process and which reports a hospital would ask for.</p>
       <p class="mt-6 max-w-[48ch] text-ink"><strong class="font-semibold">Leave medical details out of this form.</strong> We send a separate upload link for records once you decide to go ahead.</p>
       <p class="mt-6 max-w-[48ch]">Healow cannot help with urgent care. In an emergency in the US, call 911.</p>
       <dl class="mt-8 pt-6 border-t border-line grid gap-4 text-[15px]">
@@ -315,41 +315,69 @@
       <div class="rounded-2xl border border-line bg-paper p-6 md:p-10">
         <form id="intake" method="post" class="grid gap-6 sm:grid-cols-2">
           <div>
-            <label class="label" for="name">Full name</label>
+            <label class="label" for="name">Your name</label>
             <input class="input" id="name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="name-err">
             <p class="err" id="name-err"></p>
-          </div>
-          <div>
-            <label class="label" for="email">Email</label>
-            <input class="input" id="email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="email-err">
-            <p class="err" id="email-err"></p>
-          </div>
-          <div>
-            <label class="label" for="state">US state</label>
-            <select class="input" id="state" name="state" autocomplete="address-level1" required aria-describedby="state-err"><option value="">Select a state</option></select>
-            <p class="err" id="state-err"></p>
           </div>
           <div>
             <label class="label" for="specialty">Specialty</label>
             <select class="input" id="specialty" name="specialty" required aria-describedby="specialty-err"><option value="">Select a specialty</option></select>
             <p class="err" id="specialty-err"></p>
           </div>
-          <div class="sm:col-span-2">
-            <label class="label" for="timeline">Preferred timeline</label>
-            <select class="input" id="timeline" name="timeline" required aria-describedby="timeline-err">
-              <option value="">Select a timeline</option>
-              <option>1 to 3 months</option>
-              <option>3 to 6 months</option>
-              <option>More than 6 months</option>
-              <option>Researching, no date yet</option>
-            </select>
-            <p class="err" id="timeline-err"></p>
-          </div>
+          <fieldset class="sm:col-span-2 border-0 m-0 p-0 min-w-0">
+            <legend class="p-0 mb-3 text-[15px]" id="contact-hint">How can we reach you? Email or phone, one is enough.</legend>
+            <div class="grid gap-6 sm:grid-cols-2">
+              <div>
+                <label class="label" for="email">Email</label>
+                <input class="input" id="email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="contact-hint email-err">
+                <p class="err" id="email-err"></p>
+              </div>
+              <div>
+                <label class="label" for="phone">Phone</label>
+                <input class="input" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" aria-describedby="contact-hint phone-err">
+                <p class="err" id="phone-err"></p>
+              </div>
+            </div>
+          </fieldset>
+          <details class="extra sm:col-span-2" id="extra">
+            <summary>Add more details (optional)<i data-lucide="chevron-down"></i></summary>
+            <div class="grid gap-6 sm:grid-cols-2 pt-5">
+              <div>
+                <label class="label" for="patient">Who is this for?</label>
+                <select class="input" id="patient" name="patient">
+                  <option value="">Prefer not to say</option>
+                  <option>Myself</option>
+                  <option>My child</option>
+                  <option>A family member</option>
+                  <option>Someone else</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="dob">Patient&rsquo;s date of birth</label>
+                <input class="input" id="dob" name="dob" type="date" min="1900-01-01" aria-describedby="dob-err">
+                <p class="err" id="dob-err"></p>
+              </div>
+              <div>
+                <label class="label" for="state">US state</label>
+                <select class="input" id="state" name="state" autocomplete="address-level1"><option value="">Select a state</option></select>
+              </div>
+              <div>
+                <label class="label" for="timeline">Preferred timeline</label>
+                <select class="input" id="timeline" name="timeline">
+                  <option value="">Select a timeline</option>
+                  <option>1 to 3 months</option>
+                  <option>3 to 6 months</option>
+                  <option>More than 6 months</option>
+                  <option>Researching, no date yet</option>
+                </select>
+              </div>
+            </div>
+          </details>
           <div class="trap" aria-hidden="true"><label>Company website<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
           <div class="sm:col-span-2">
             <div class="flex gap-3">
               <input class="check" id="consent" name="consent" type="checkbox" required aria-describedby="consent-err">
-              <label for="consent" class="text-[15px]">I understand that Healow is a non-clinical consultancy and does not provide medical advice. I authorize Healow to use these details, including my specialty of interest, to handle my inquiry as described in the <a class="link" href="#privacy-policy">Privacy Policy</a>.</label>
+              <label for="consent" class="text-[15px]">I understand that Healow is a non-clinical consultancy and does not provide medical advice. I authorize Healow to use these details, including my specialty of interest, to contact me by the email or phone I give and to handle my inquiry as described in the <a class="link" href="#privacy-policy">Privacy Policy</a>.</label>
             </div>
             <p class="err" id="consent-err"></p>
           </div>
@@ -405,7 +433,7 @@
   <div class="sheet-body" tabindex="0">
     <p class="mt-4">Effective date: <span data-detail="policyDate"></span></p>
     <h3>Who we are</h3><p><span data-detail="companyName"></span> is a non-clinical consultancy and partnership firm in India. It decides how the information described here is used.</p>
-    <h3>What we collect</h3><ul><li>Inquiry details: name, email, US state, specialty of interest, preferred timeline and your consent record.</li><li>Medical records, only if you later choose to send them through the upload link we provide.</li><li>Cookie choice, and measurement data only if you accept cookies.</li></ul>
+    <h3>What we collect</h3><ul><li>Inquiry details: your name, email or phone, specialty of interest and your consent record.</li><li>Optional details, only if you add them: who the inquiry is for, the patient&rsquo;s date of birth, US state and preferred timeline.</li><li>Medical records, only if you later choose to send them through the upload link we provide.</li><li>Cookie choice, and measurement data only if you accept cookies.</li></ul>
     <h3>Health information</h3><p>Your specialty of interest and your records can reveal something about your health. We use them only to answer your inquiry and, with your approval for each hospital, to request an opinion or estimate. We do not sell them, and we do not use them for advertising or share them with advertising platforms.</p>
     <h3>Who receives it</h3><p>Hospitals you approve, and service providers that host our systems or process payments under contract. Information is handled in India and may be handled in the United States.</p>
     <h3>Payments</h3><p>If you pay a Healow invoice online, the payment provider named on our payment page collects and processes your payment details on its own page. Healow sees the invoice, amount and payment status, never your full card number.</p>
