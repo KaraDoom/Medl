@@ -38,7 +38,7 @@ footer { border-top: 1px solid var(--line); background: var(--mist); padding: 32
 footer p { margin: 0; max-width: 75ch; }
 footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; }
 @media (hover: hover) { .btn:hover { background: var(--accent-deep); } .list a:hover .t { color: var(--accent); } }
-@media (max-width: 479px) { header nav { gap: 12px; } header .btn { padding: 0 12px; font-size: .875rem; } .brand svg { display: none; } }
+@media (max-width: 479px) { header nav { gap: 10px; } header .btn { padding: 0 12px; font-size: .875rem; } .brand svg { display: none; } }
 @media (min-width: 768px) { .wrap { padding: 0 32px; } .list a { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
 @media (min-width: 1024px) { main { padding: 96px 0 128px; } }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
@@ -53,3 +53,6 @@ footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; }
 .covers a { grid-template-columns: 160px minmax(0, 1fr); column-gap: 24px; align-items: center; }
 .covers .cover { grid-row: span 2; } .covers .t { align-self: end; } .covers .d { align-self: start; }
 @media (max-width: 479px) { .cover { width: 104px; height: 72px; } .covers a { grid-template-columns: 104px minmax(0, 1fr); column-gap: 16px; } }
+.wordmark { display: block; width: auto; height: 32px; margin-top: -4px; }
+header a > svg, .wordmark { flex: none; }
+@media (max-width: 479px) { .wordmark { height: 27px; } header a > svg { display: none; } header .btn { padding: 0 12px; font-size: .875rem; } header .link { white-space: nowrap; font-size: .875rem; } }
